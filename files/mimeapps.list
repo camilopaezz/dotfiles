@@ -14,5 +14,6 @@ x-scheme-handler/music=cider.desktop
 x-scheme-handler/itunes=cider.desktop
 x-scheme-handler/about=helium.desktop
 x-scheme-handler/unknown=helium.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 
 [Added Associations]

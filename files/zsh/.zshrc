@@ -55,7 +55,8 @@ zinit snippet OMZP::aws
 zinit snippet OMZP::command-not-found
 zinit snippet OMZP::gh
 
-# Load completions
+# Load completions (extra fpath entries must come before compinit)
+[[ -d $HOME/.grok/completions/zsh ]] && fpath=($HOME/.grok/completions/zsh $fpath)
 autoload -Uz compinit && compinit
 
 zinit cdreplay -q
@@ -95,52 +96,9 @@ alias ls='ls -a --color'
 alias vim='nvim'
 alias c='clear'
 alias claudex='CLAUDE_CODE_NO_FLICKER=1 claude --dangerously-skip-permissions'
-alias fast-emu='nohup "$HOME/Android/Sdk/emulator/emulator" -avd Dev_Pixel_8_API_36 -gpu host -no-snapshot-load -no-audio -port 5554 </dev/null >"$HOME/.cache/fast-emu.log" 2>&1 &!'
-
-# kiro/hub opt into CLIProxyAPI. `claude` itself does not.
-_CLIPROXY_PROFILES="$HOME/.claude/profiles"
-
-_cliproxy_claude() {
-  local profile="$1"
-  shift
-  if [[ -z ${CLIPROXY_BASE_URL-} || -z ${CLIPROXY_AUTH_TOKEN-} ]]; then
-    print -u2 "cliproxy credentials missing. Expected CLIPROXY_BASE_URL and CLIPROXY_AUTH_TOKEN from ~/.config/secrets/ai.env."
-    return 1
-  fi
-  if [[ ! -f $profile ]]; then
-    print -u2 "missing claude profile: $profile"
-    return 1
-  fi
-  # Subshell so an old shell's Grok pins are not passed down and are not cleared here.
-  (
-    unset ANTHROPIC_DEFAULT_OPUS_MODEL ANTHROPIC_DEFAULT_SONNET_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL \
-      ANTHROPIC_DEFAULT_OPUS_MODEL_SUPPORTED_CAPABILITIES \
-      ANTHROPIC_DEFAULT_SONNET_MODEL_SUPPORTED_CAPABILITIES \
-      ANTHROPIC_DEFAULT_HAIKU_MODEL_SUPPORTED_CAPABILITIES \
-      CLAUDE_CODE_MODEL_CAPABILITIES CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY \
-      CLAUDE_CODE_ALWAYS_ENABLE_EFFORT CLAUDE_CODE_MAX_CONTEXT_TOKENS
-    ANTHROPIC_BASE_URL="$CLIPROXY_BASE_URL" \
-    ANTHROPIC_AUTH_TOKEN="$CLIPROXY_AUTH_TOKEN" \
-      command claude --settings "$profile" "$@"
-  )
-}
-
-kiro()  { _cliproxy_claude "$_CLIPROXY_PROFILES/kiro.json" "$@"; }
-kirox() { CLAUDE_CODE_NO_FLICKER=1 _cliproxy_claude "$_CLIPROXY_PROFILES/kiro.json" --dangerously-skip-permissions "$@"; }
-hub()   { _cliproxy_claude "$_CLIPROXY_PROFILES/hub.json" "$@"; }
-hubx()  { CLAUDE_CODE_NO_FLICKER=1 _cliproxy_claude "$_CLIPROXY_PROFILES/hub.json" --dangerously-skip-permissions "$@"; }
+alias fast-emu='nohup "$HOME/Android/Sdk/emulator/emulator" -avd Lean_Android_API_35 -gpu host -no-snapshot-load -no-audio -port 5554 </dev/null >"$HOME/.cache/fast-emu.log" 2>&1 &!'
 
 # Shell integrations
 (( $+commands[fzf] )) && eval "$(fzf --zsh)"
 
 # PATH + env live in ~/.zshenv (loaded for every zsh, including agent shells).
-
-# Optional CLI completions.
-if [[ -d $HOME/.grok/completions/zsh ]]; then
-  fpath=($HOME/.grok/completions/zsh $fpath)
-  compinit -C
-fi
-
-
-# Added by Antigravity CLI installer
-export PATH="/home/camilo/.local/bin:$PATH"
